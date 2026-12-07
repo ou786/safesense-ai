@@ -1,0 +1,57 @@
+# Render blueprint: one-click deploy of the ML service + API.
+#
+# The dashboard is deployed separately on Vercel (frontend/), because Vercel's
+# Git integration handles the Vite build better than a Render static site does
+# for this repo layout.
+#
+# Free-plan caveats, both of which are acceptable for a portfolio demo:
+#   * Web services sleep after 15 minutes of inactivity (first request ~30-50s).
+#   * Render's free PostgreSQL is deleted 30 days after creation. Swap
+#     DATABASE_URL for a Neon/Supabase URL to keep the demo alive longer.
+services:
+  - type: web
+    name: safesense-ml
+    runtime: python
+    plan: free
+    rootDir: ml-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: MODEL_CONTAMINATION
+        value: "0.02"
+
+  - type: web
+    name: safesense-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: safesense-db
+          property: connectionString
+      - key: ML_SERVICE_URL
+        value: https://safesense-ml.onrender.com
+      - key: CORS_ORIGINS
+        value: https://*.vercel.app
+      # Keeps the hosted demo producing live telemetry without a paid worker.
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIMULATOR_INTERVAL_MS
+        value: "5000"
+      - key: SIMULATOR_ANOMALY_RATE
+        value: "0.08"
+
+databases:
+  - name: safesense-db
+    plan: free
+    databaseName: safesense
+    user: safesense

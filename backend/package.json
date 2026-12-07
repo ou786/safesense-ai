@@ -1,0 +1,34 @@
+{
+  "name": "safesense-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SafeSense AI telemetry ingestion, alerting and analytics API",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "db:start": "tsx src/db/localPostgres.ts",
+    "sim": "tsx src/simulator/simulator.ts",
+    "sim:once": "tsx src/simulator/simulator.ts --once",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.1",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.0",
+    "pg": "^8.13.1",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.2"
+  }
+}

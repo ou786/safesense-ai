@@ -1,0 +1,17 @@
+{
+  "name": "safesense-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Industrial IoT safety monitoring and ML anomaly detection platform",
+  "scripts": {
+    "db": "npm --prefix backend run db:start",
+    "backend": "npm --prefix backend run dev",
+    "frontend": "npm --prefix frontend run dev",
+    "simulator": "npm --prefix backend run sim",
+    "simulator:once": "npm --prefix backend run sim:once",
+    "test:backend": "npm --prefix backend test",
+    "test:ml": "cd ml-service && python -m pytest",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}

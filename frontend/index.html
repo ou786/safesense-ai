@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="SafeSense AI - real-time industrial worker safety monitoring with ML anomaly detection"
+    />
+    <title>SafeSense AI | Industrial Safety Monitoring</title>
+    <script>
+      try {
+        if (localStorage.getItem('safesense-theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (error) {
+        /* storage unavailable - default to dark */
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
