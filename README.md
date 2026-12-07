@@ -6,6 +6,18 @@ reading; the Node.js API stores telemetry, raises alerts and powers a real-time 
 
 > Built and verified end-to-end: telemetry → ML inference → PostgreSQL → alerts → dashboard.
 
+### Live demo
+
+| | URL |
+|---|---|
+| Dashboard | **https://safesense-ai-two.vercel.app** |
+| API | https://safesense-api-bozv.onrender.com (`/health`, `/api/*`) |
+| ML service | https://safesense-ml.onrender.com/health |
+
+Everything runs on free tiers (Render web services + Render Postgres + Vercel). Free Render web
+services sleep after ~15 minutes without traffic, so the first load can take ~40 seconds; after that
+the embedded simulator keeps producing live telemetry.
+
 ---
 
 ## 1. What it does
@@ -561,7 +573,8 @@ Stop a continuous simulator with **Ctrl+C** (SIGINT); it shuts down cleanly.
   captured; rules compensate only for known critical patterns.
 - **No authentication/authorisation.** Suitable for a local MVP only; production needs SSO,
   role-based access and audit logging.
-- **CORS is open** and there is no rate limiting; an API gateway should handle these.
+- **CORS is an allowlist**, but there is no rate limiting or authentication; an API gateway should
+  handle those for production.
 - **In-memory alert deduplication window** is implemented per request against Postgres; a real
   incident system may want explicit episode state.
 - **Polling** refresh is 5 seconds, so alerts are not instantaneous.
@@ -572,3 +585,41 @@ Stop a continuous simulator with **Ctrl+C** (SIGINT); it shuts down cleanly.
   an async queue/worker rather than a blocking call.
 - **Frontend bundle** is ~692 KB (200 KB gzipped) because Recharts is bundled eagerly; code-splitting
   by route would reduce initial load.
+- **Render's free Postgres is deleted 30 days after creation** (`expiresAt` 2027-01-06 for the current
+  instance); swap `DATABASE_URL` for a Neon/Supabase URL to keep the demo alive indefinitely.
+
+---
+
+## 17. Deployment (Render + Vercel)
+
+The repository is a single monorepo; Render builds only the `ml-service/` and `backend/` directories
+and Vercel builds only `frontend/`.
+
+**Backend + ML (Render)**
+
+1. Create a free PostgreSQL instance (`safesense-db`) in the Oregon region.
+2. Create two web services from this repo, both with auto-deploy on `main`:
+   - `safesense-ml` — root directory `ml-service`, runtime Python 3.11, build
+     `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+   - `safesense-api` — root directory `backend`, Node 22, build `npm ci`, start `npm start`.
+3. Set the API environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Render's **internal** connection string |
+   | `ML_SERVICE_URL` | `https://safesense-ml.onrender.com` |
+   | `CORS_ORIGINS` | `https://*.vercel.app` (comma-separated allowlist; `*` matches a subdomain) |
+   | `SIMULATOR_ENABLED` | `true` — runs the IoT simulator inside the API process |
+   | `SIMULATOR_INTERVAL_MS` | `5000` |
+   | `SIMULATOR_ANOMALY_RATE` | `0.08` |
+
+   Tables and the 10 demo workers are created automatically on first boot.
+
+**Dashboard (Vercel)**
+
+1. Import the repo, set **Root Directory** to `frontend` (Vite is auto-detected).
+2. Add `VITE_API_URL=https://safesense-api-bozv.onrender.com/api` for Production, then deploy.
+3. The deployed origin only needs to match the API's `CORS_ORIGINS` allowlist.
+
+`render.yaml` in the repo root is an equivalent blueprint if you prefer infrastructure-as-code over
+the dashboard.

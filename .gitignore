@@ -5,10 +5,11 @@ node_modules/
 dist/
 build/
 
-# Environment files (examples are committed)
+# Environment files (examples are committed; the production frontend URL is public)
 .env
 .env.*
 !.env.example
+!frontend/.env.production
 
 # Python
 .venv/
